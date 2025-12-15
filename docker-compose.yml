@@ -1,0 +1,127 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database for Users, Threads, and LangGraph Checkpoints
+  postgres:
+    build:
+      context: ./postgres
+      dockerfile: Dockerfile
+    container_name: penny_postgres
+    restart: always
+    environment:
+      - POSTGRES_DB=penny_db
+      - POSTGRES_USER=penny_user
+      - POSTGRES_PASSWORD=penny_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - penny_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U penny_user -d penny_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MongoDB for Procurement Data
+  mongodb:
+    image: mongo:7.0
+    container_name: penny_mongodb
+    restart: always
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password123
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    networks:
+      - penny_network
+
+  # MongoDB Web Interface
+  mongo-express:
+    image: mongo-express:latest
+    container_name: penny_mongo_express
+    restart: always
+    environment:
+      - ME_CONFIG_MONGODB_ADMINUSERNAME=admin
+      - ME_CONFIG_MONGODB_ADMINPASSWORD=password123
+      - ME_CONFIG_MONGODB_URL=mongodb://admin:password123@mongodb:27017/
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mongodb
+    networks:
+      - penny_network
+
+  # ETL Pipeline (Runs once to populate DB)
+  etl:
+    build:
+      context: ./etl
+      dockerfile: Dockerfile
+    container_name: penny_etl
+    environment:
+      - MONGO_HOST=mongodb
+      - MONGO_PORT=27017
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password123
+      - MONGO_INITDB_DATABASE=penny_db
+    depends_on:
+      mongodb:
+        condition: service_started
+    networks:
+      - penny_network
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: penny_backend
+    restart: always
+    env_file:
+      - ./backend/app/.env
+    volumes:
+      - ./backend:/backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_started
+    networks:
+      - penny_network
+
+  # Frontend Streamlit App
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: penny_frontend
+    restart: always
+    environment:
+      - API_BASE_URL=http://backend:8000
+    volumes:
+      - ./frontend:/frontend
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+    networks:
+      - penny_network
+
+volumes:
+  postgres_data:
+    driver: local
+  mongodb_data:
+    driver: local
+  mongodb_config:
+    driver: local
+
+networks:
+  penny_network:
+    driver: bridge
+

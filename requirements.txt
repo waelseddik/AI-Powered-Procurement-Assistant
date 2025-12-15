@@ -1,0 +1,6 @@
+pandas
+numpy
+plotly
+jupyter
+kaleido
+python-dotenv

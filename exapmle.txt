@@ -1,0 +1,18 @@
+1. Orders by Time Period
+"How many purchase orders were created in January 2014?"
+"Count the total number of orders created in the first quarter of 2015."
+"Show me the number of orders created each month in 2014."
+2. Spending Analysis (Quarters & Trends)
+"Which quarter in 2014 had the highest total spending?"
+"Calculate the total spending for each quarter in the 2014-2015 fiscal year."
+"Show me the spending trend by month for 2015."
+3. Item & Acquisition Analysis
+"What are the top 5 most frequent Acquisition Methods?"
+"Which Acquisition Type has the highest number of orders?"
+"List the most common Sub-Acquisition Types."
+4. General Procurement Inquiries
+"Who are the top 10 suppliers by total transaction amount?"
+"Which Department spent the most money in 2014?"
+"What is the average Total Price of a purchase order?"
+"Find all purchase orders with a Total Price greater than $500,000."
+"Count the number of orders for each Supplier Qualification type."
