@@ -152,7 +152,7 @@ def run_etl():
             mongo_database = 'penny_db' # Default name if not provided
 
     # Construct connection string
-    mongo_host = os.getenv('MONGO_HOST', 'localhost')
+    mongo_host = os.getenv('MONGO_HOST', 'mongodb')
     mongo_port = os.getenv('MONGO_PORT', '27017')
     
     if mongo_user and mongo_password:
